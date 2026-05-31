@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mis quince años | Alexandra</title>
+  <style>
+    :root {
+      --royal-blue: #002b5c; 
+      --dark-blue: #001f44;
+      --gold: #f3cf7a;
+      --gold-dark: #b8860b;
+      --ruby-red: #b30000; 
+      --white: #ffffff;
+      --shadow: 0 15px 45px rgba(0, 0, 0, 0.7);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Georgia', serif;
+      background-color: var(--dark-blue);
+      color: var(--white);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px 10px;
+      background-image: radial-gradient(circle at center, var(--royal-blue) 0%, var(--dark-blue) 100%);
+      overflow-x: hidden;
+    }
+
+    /* CAPA DE BRILLOS (ESTRELLAS MÁGICAS) */
+    #magic-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .story-container {
+      width: min(100%, 500px);
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* TARJETAS CON REVELADO MÁGICO */
+    .page {
+      position: relative;
+      width: 100%;
+      border-radius: 30px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      border: 2px solid var(--gold);
+      background-color: var(--royal-blue);
+      transition: transform 0.5s ease;
+    }
+
+    .page img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* BOTONES ESTILO BLANCANIEVES */
+    .btn {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: var(--dark-blue);
+      padding: 7px 15px;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 0.50rem;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+      text-transform: uppercase;
+      border: 1px solid var(--white);
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    /* Efecto de brillo que recorre el botón */
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 50%; height: 100%;
+      background: linear-gradient(to right, transparent, rgba(255,255,255,0.4), transparent);
+      transform: skewX(-25deg);
+      animation: shine 4s infinite;
+    }
+
+    @keyframes shine {
+      10% { left: 150%; }
+      100% { left: 150%; }
+    }
+
+    .btn-confirmar { bottom: 18%; } /* Ajustado para imagen 3 */
+    .btn-mapa { bottom: 72%; }      /* Ajustado para imagen 5 */
+    .btn-alias { bottom: 15%; background: linear-gradient(135deg, var(--ruby-red), #7b0000); color: white; border-color: var(--gold); }
+
+    /* CUENTA REGRESIVA */
+    .countdown-overlay {
+      position: absolute;
+      top: 31%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 85%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .unit {
+      background: rgba(0, 31, 68, 0.7);
+      padding: 6px 2px;
+      border-radius: 15px;
+      border: 1px solid var(--gold);
+      text-align: center;
+      backdrop-filter: blur(5px);
+    }
+
+    .unit b { display: block; font-size: 1.4rem; color: var(--gold); }
+    .unit span { font-size: 0.55rem; text-transform: uppercase; }
+
+    /* BOTÓN DE MÚSICA MÁGICA */
+    .music-btn {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      background: var(--gold);
+      width: 55px; height: 55px;
+      border-radius: 50%;
+      border: 2px solid var(--ruby-red);
+      cursor: pointer;
+      font-size: 1.5rem;
+      z-index: 100;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(243, 207, 122, 0.7); }
+      70% { box-shadow: 0 0 0 15px rgba(243, 207, 122, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(243, 207, 122, 0); }
+    }
+
+  </style>
+</head>
+<body>
+
+<canvas id="magic-canvas"></canvas>
+
+<div class="story-container">
+  
+  <div class="page"><img src="1.jpeg"></div>
+  
+  <div class="page"><img src="2.jpeg"></div>
+
+  <div class="page">
+    <img src="3.jpeg">
+    <a href="TU_LINK_CONFIRMACION" class="btn btn-confirmar">Confirmar Asistencia</a>
+  </div>
+
+  <div class="page">
+    <img src="4.jpeg">
+    <div class="countdown-overlay">
+     <div class="unit"><b id="d">0</b><span>Días</span></div>
+      <div class="unit"><b id="h">0</b><span>Hs</span></div>
+      <div class="unit"><b id="m">0</b><span>Min</span></div>
+      <div class="unit"><b id="s">0</b><span>Seg</span></div>
+    </div>
+  </div>
+
+  <div class="page">
+    <img src="5.jpeg">
+    <button onclick="copiarAlias()" class="btn btn-alias">Alias: Alexandra.15</button>
+    <a href="TU_LINK_MAPA" class="btn btn-mapa">Ver Ubicación</a>
+  </div>
+
+</div>
+
+<button class="music-btn" onclick="toggleMusic()" id="mBtn">🎵</button>
+<audio id="song" loop src="audio/musica.mp3"></audio>
+
+<script>
+  // SCRIPT DE BRILLOS MÁGICOS (Canvas)
+  const canvas = document.getElementById('magic-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  class Particle {
+    constructor() {
+      this.x = Math.random() * canvas.width;
+      this.y = Math.random() * canvas.height;
+      this.size = Math.random() * 3 + 1;
+      this.speedY = Math.random() * 1 + 0.5;
+      this.opacity = Math.random();
+    }
+    update() {
+      this.y -= this.speedY;
+      if (this.y < 0) this.y = canvas.height;
+    }
+    draw() {
+      ctx.fillStyle = `rgba(243, 207, 122, ${this.opacity})`;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  for (let i = 0; i < 50; i++) particles.push(new Particle());
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(animate);
+  }
+  animate();
+
+  // CUENTA REGRESIVA
+  const target = new Date('March 10, 2026 21:00:00').getTime();
+  setInterval(() => {
+    const now = new Date().getTime();
+    const d = target - now;
+    if (d > 0) {
+      document.getElementById('d').innerText = Math.floor(d / 86400000);
+      document.getElementById('h').innerText = Math.floor((d % 86400000) / 3600000);
+      document.getElementById('m').innerText = Math.floor((d % 3600000) / 60000);
+      document.getElementById('s').innerText = Math.floor((d % 60000) / 1000);
+    }
+  }, 1000);
+
+  // MÚSICA
+  function toggleMusic() {
+    const s = document.getElementById('song');
+    const b = document.getElementById('mBtn');
+    if(s.paused) { s.play(); b.innerText='⏸️'; } 
+    else { s.pause(); b.innerText='🎵'; }
+  }
+
+  function copiarAlias() {
+    navigator.clipboard.writeText("Alexandra.15");
+    alert("¡Alias copiado! Alexandra.15");
+  }
+</script>
+
+</body>
+</html>
